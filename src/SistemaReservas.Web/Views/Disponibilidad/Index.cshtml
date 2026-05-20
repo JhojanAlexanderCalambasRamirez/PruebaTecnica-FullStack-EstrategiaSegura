@@ -1,0 +1,83 @@
+@model SistemaReservas.Web.ViewModels.DisponibilidadViewModel
+@{ ViewData["Title"] = "Consultar Disponibilidad"; }
+
+<h2 class="text-primary">@(Model.Resultado?.Sede?.Nombre ?? "Consulta de Disponibilidad")</h2>
+
+<div class="row">
+    <div class="col-md-3">
+        <div class="card">
+            <div class="card-header bg-dark text-white"><strong>Mis Fechas</strong></div>
+            <div class="card-body">
+                <form asp-action="Consultar" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="SedeId" />
+
+                    <div class="mb-2">
+                        <label asp-for="FechaLlegada" class="form-label"></label>
+                        <input asp-for="FechaLlegada" class="form-control" type="date" />
+                        <span asp-validation-for="FechaLlegada" class="text-danger"></span>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="FechaSalida" class="form-label"></label>
+                        <input asp-for="FechaSalida" class="form-control" type="date" />
+                        <span asp-validation-for="FechaSalida" class="text-danger"></span>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="NumeroPersonas" class="form-label"></label>
+                        <input asp-for="NumeroPersonas" class="form-control" type="number" min="1" />
+                        <span asp-validation-for="NumeroPersonas" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-danger w-100">Consultar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.Resultado is not null)
+    {
+        <div class="col-md-9">
+            <h4>Habitaciones / Alojamientos</h4>
+            <table class="table table-bordered table-sm">
+                <thead class="table-secondary">
+                    <tr>
+                        <th>Alojamiento</th>
+                        <th>Capacidad</th>
+                        <th>Tarifa Ordinaria</th>
+                        <th>Tarifa Especial</th>
+                        <th>Disponibilidad</th>
+                        <th>Reservar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in Model.Resultado.Alojamientos)
+                {
+                    <tr class="@(item.Disponible ? "" : "text-muted")">
+                        <td>@item.Alojamiento.Numero</td>
+                        <td>@item.Alojamiento.CapacidadMaxima</td>
+                        <td>@item.TarifaNoche.ToString("C0")</td>
+                        <td>@(item.TarifaNocheEspecial > 0 ? item.TarifaNocheEspecial.ToString("C0") : "-")</td>
+                        <td>
+                            @if (item.Disponible)
+                            { <span class="text-success">✔</span> }
+                            else
+                            { <span class="text-danger">✘</span> }
+                        </td>
+                        <td>
+                            @if (item.Disponible)
+                            {
+                                <a asp-controller="Reserva" asp-action="Crear"
+                                   asp-route-sedeId="@Model.SedeId"
+                                   asp-route-fechaLlegada="@(Model.FechaLlegada.ToString("yyyy-MM-dd"))"
+                                   asp-route-fechaSalida="@(Model.FechaSalida.ToString("yyyy-MM-dd"))"
+                                   asp-route-personas="@Model.NumeroPersonas"
+                                   class="btn btn-sm btn-outline-danger">Reservar</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

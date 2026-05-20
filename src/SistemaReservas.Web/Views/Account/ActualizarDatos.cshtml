@@ -1,0 +1,89 @@
+@model RegisterViewModel
+@{ ViewData["Title"] = "Actualizar Datos"; }
+
+<h2 class="text-danger">Actualizar Datos</h2>
+
+<div class="card">
+    <div class="card-header bg-dark text-white"><strong>Mis Datos</strong></div>
+    <div class="card-body">
+        <form asp-action="ActualizarDatos" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <label asp-for="NumeroDocumento" class="form-label"></label>
+                        <input asp-for="NumeroDocumento" class="form-control" readonly />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="NombreCompleto" class="form-label"></label>
+                        <input asp-for="NombreCompleto" class="form-control" />
+                        <span asp-validation-for="NombreCompleto" class="text-danger"></span>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="FechaNacimiento" class="form-label"></label>
+                        <input asp-for="FechaNacimiento" class="form-control" type="date" />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Celular" class="form-label"></label>
+                        <input asp-for="Celular" class="form-control" />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Departamento" class="form-label"></label>
+                        <input asp-for="Departamento" class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-2">
+                        <label asp-for="Municipio" class="form-label"></label>
+                        <input asp-for="Municipio" class="form-control" />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="Barrio" class="form-label"></label>
+                        <input asp-for="Barrio" class="form-control" />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="DireccionResidencia" class="form-label"></label>
+                        <input asp-for="DireccionResidencia" class="form-control" />
+                    </div>
+                    <div class="mb-2">
+                        <label asp-for="TelefonoResidencia" class="form-label"></label>
+                        <input asp-for="TelefonoResidencia" class="form-control" />
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Autoriza envio al correo?</label>
+                        <div>
+                            <input type="radio" name="AutorizaCorreo" value="true"
+                                   @(Model.AutorizaCorreo ? "checked" : "") /> Si
+                            <input type="radio" name="AutorizaCorreo" value="false"
+                                   @(!Model.AutorizaCorreo ? "checked" : "") class="ms-3" /> No
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Autoriza envio al celular?</label>
+                        <div>
+                            <input type="radio" name="AutorizaCelular" value="true"
+                                   @(Model.AutorizaCelular ? "checked" : "") /> Si
+                            <input type="radio" name="AutorizaCelular" value="false"
+                                   @(!Model.AutorizaCelular ? "checked" : "") class="ms-3" /> No
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-reservas">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

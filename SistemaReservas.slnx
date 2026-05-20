@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SistemaReservas.Data/SistemaReservas.Data.csproj" />
+    <Project Path="src/SistemaReservas.Domain/SistemaReservas.Domain.csproj" />
+    <Project Path="src/SistemaReservas.Services/SistemaReservas.Services.csproj" />
+    <Project Path="src/SistemaReservas.Web/SistemaReservas.Web.csproj" />
+  </Folder>
+</Solution>

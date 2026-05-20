@@ -1,0 +1,102 @@
+@model CrearReservaViewModel
+@{ ViewData["Title"] = "Nueva Reserva - " + Model.NombreSede; }
+
+<h2 class="text-danger">@Model.NombreSede</h2>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-3">
+            <div class="card-header bg-dark text-white"><strong>Mis Fechas</strong></div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless mb-0">
+                    <tr><th>Llegada</th><td>@Model.FechaLlegada</td></tr>
+                    <tr><th>Salida</th><td>@Model.FechaSalida</td></tr>
+                    <tr><th>Noches</th><td>@(Model.FechaSalida.DayNumber - Model.FechaLlegada.DayNumber)</td></tr>
+                    <tr><th>Personas</th><td>@Model.NumeroPersonas</td></tr>
+                </table>
+            </div>
+        </div>
+
+        @if (Model.Calculo is not null)
+        {
+            <div class="card">
+                <div class="card-header bg-dark text-white"><strong>Total Reserva</strong></div>
+                <div class="card-body">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tr><th>Habitaciones</th><td>@Model.Calculo.NumeroHabitaciones</td></tr>
+                        <tr><th>Dias</th><td>@Model.Calculo.NumeroNoches</td></tr>
+                        <tr><th>Valor alojamiento</th><td>@Model.Calculo.ValorHabitaciones.ToString("C0")</td></tr>
+                        <tr><th>Personas adicionales</th><td>@Model.Calculo.ValorPersonasAdicionales.ToString("C0")</td></tr>
+                        <tr><th>Lavanderia</th><td>@Model.Calculo.ValorLavanderia.ToString("C0")</td></tr>
+                        <tr class="table-danger fw-bold"><th>Valor Total</th><td>@Model.Calculo.ValorTotal.ToString("C0")</td></tr>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-md-8">
+        <form asp-action="Calcular" method="post" id="formReserva">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="SedeId" />
+            <input type="hidden" asp-for="NombreSede" />
+            <input type="hidden" asp-for="FechaLlegada" />
+            <input type="hidden" asp-for="FechaSalida" />
+            <input type="hidden" asp-for="NumeroPersonas" />
+
+            <div class="mb-3 form-check">
+                <input asp-for="ServicioLavanderia" class="form-check-input" />
+                <label asp-for="ServicioLavanderia" class="form-check-label">Servicio de Lavanderia ($18.000)</label>
+            </div>
+
+            <div asp-validation-summary="All" class="text-danger mb-2"></div>
+
+            <h5>Seleccione los alojamientos:</h5>
+            <p class="text-muted small">Marque los alojamientos disponibles que desea incluir en la reserva.</p>
+
+            @if (ViewBag.Alojamientos is List<AlojamientoDisponibleDto> alojamientos)
+            {
+                foreach (var item in alojamientos.Where(a => a.Disponible))
+                {
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox"
+                               name="AlojamientosSeleccionados"
+                               value="@item.Alojamiento.Id"
+                               id="aloj_@item.Alojamiento.Id"
+                               @(Model.AlojamientosSeleccionados.Contains(item.Alojamiento.Id) ? "checked" : "") />
+                        <label class="form-check-label" for="aloj_@item.Alojamiento.Id">
+                            Alojamiento @item.Alojamiento.Numero
+                            (cap. @item.Alojamiento.CapacidadMaxima) -
+                            @item.TarifaNoche.ToString("C0")/noche
+                        </label>
+                    </div>
+                }
+            }
+
+            <div class="mt-3 d-flex gap-2">
+                <button type="submit" class="btn btn-outline-secondary">Calcular</button>
+                @if (Model.Calculo is not null)
+                {
+                    <button type="submit" form="formConfirmar" class="btn btn-reservas">Reservar</button>
+                }
+            </div>
+        </form>
+
+        @if (Model.Calculo is not null)
+        {
+            <form asp-action="Confirmar" method="post" id="formConfirmar">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="SedeId" />
+                <input type="hidden" asp-for="NombreSede" />
+                <input type="hidden" asp-for="FechaLlegada" />
+                <input type="hidden" asp-for="FechaSalida" />
+                <input type="hidden" asp-for="NumeroPersonas" />
+                <input type="hidden" asp-for="ServicioLavanderia" />
+                @foreach (var id in Model.AlojamientosSeleccionados)
+                {
+                    <input type="hidden" name="AlojamientosSeleccionados" value="@id" />
+                }
+            </form>
+        }
+    </div>
+</div>

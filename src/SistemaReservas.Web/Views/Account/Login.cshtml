@@ -1,0 +1,56 @@
+@model SistemaReservas.Web.ViewModels.LoginViewModel
+@{ ViewData["Title"] = "Ingreso al Sistema"; Layout = null; }
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4">
+            <div class="card shadow">
+                <div class="card-header bg-danger text-white text-center">
+                    <h4>Ingreso Sistema de Reservas</h4>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Login" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="All" class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="NumeroDocumento" class="form-label"></label>
+                            <input asp-for="NumeroDocumento" class="form-control" />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Clave" class="form-label"></label>
+                            <input asp-for="Clave" class="form-control" type="password" maxlength="4" />
+                        </div>
+                        <div class="mb-3 form-check">
+                            <input asp-for="Recordar" class="form-check-input" />
+                            <label asp-for="Recordar" class="form-check-label"></label>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger w-100">Aceptar</button>
+
+                        <div class="mt-3 text-center">
+                            <a asp-action="ForgotPassword">¿Olvidó su clave?</a>
+                        </div>
+                        <hr />
+                        <div class="text-center">
+                            <a asp-action="Register" class="btn btn-outline-secondary w-100">
+                                ¿Usuario Nuevo? Regístrese aquí
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

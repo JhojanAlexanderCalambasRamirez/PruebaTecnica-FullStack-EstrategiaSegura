@@ -1,0 +1,64 @@
+@model IEnumerable<SistemaReservas.Services.DTOs.SedeDto>
+@{ ViewData["Title"] = "Sedes Recreativas y Apartamentos"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="text-primary mb-0">Sedes Recreativas y Apartamentos</h2>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-reservas btn-sm">+ Nueva Sede</a>
+    }
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Imagen</th>
+                <th>Nombre</th>
+                <th>Descripcion</th>
+                <th>Tipo</th>
+                <th>Ubicacion</th>
+                <th>Capacidad</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var sede in Model)
+        {
+            <tr>
+                <td>
+                    @if (!string.IsNullOrEmpty(sede.ImagenUrl))
+                    {
+                        <img src="@sede.ImagenUrl" width="80" class="img-thumbnail" />
+                    }
+                </td>
+                <td>@sede.Nombre</td>
+                <td class="small text-muted">@sede.Descripcion</td>
+                <td>@(sede.Tipo == SistemaReservas.Domain.Enums.TipoSede.SedeRecreativa ? "Sede Recreativa" : "Apartamento")</td>
+                <td>@sede.Ubicacion</td>
+                <td>@sede.CapacidadMaxima</td>
+                <td>
+                    <div class="d-flex gap-1 flex-wrap">
+                        <a asp-action="Details" asp-route-id="@sede.Id"
+                           class="btn btn-outline-dark btn-sm">Detalles</a>
+                        <a asp-controller="Disponibilidad" asp-action="Index"
+                           asp-route-sedeId="@sede.Id"
+                           class="btn btn-danger btn-sm">Reservar</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@sede.Id"
+                               class="btn btn-outline-secondary btn-sm">Editar</a>
+                            <form asp-action="Delete" method="post" class="d-inline"
+                                  onsubmit="return confirm('Eliminar la sede @sede.Nombre?')">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@sede.Id" />
+                                <button type="submit" class="btn btn-outline-danger btn-sm">Eliminar</button>
+                            </form>
+                        }
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>

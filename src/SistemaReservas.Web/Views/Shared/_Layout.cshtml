@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Sistema de Reservas</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        :root { --color-primario: #8b0000; --color-secundario: #c0392b; }
+        .header-reservas {
+            background: linear-gradient(135deg, var(--color-primario), var(--color-secundario));
+            color: #fff; padding: 12px 0;
+        }
+        .header-reservas h1 { font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: 1px; }
+        .header-reservas h2 { font-size: 0.95rem; font-weight: 400; margin: 0; opacity: .85; }
+        .navbar-reservas { background: #f0f0f0; border-bottom: 2px solid var(--color-secundario); }
+        .navbar-reservas .nav-link { color: #333; font-size: 0.88rem; padding: 8px 14px; }
+        .navbar-reservas .nav-link:hover,
+        .navbar-reservas .nav-link.active { background: var(--color-secundario); color: #fff; border-radius: 3px; }
+        .navbar-reservas .nav-link.usuario { color: #666; font-style: italic; }
+        .btn-reservas { background: var(--color-secundario); color: #fff; border: none; }
+        .btn-reservas:hover { background: var(--color-primario); color: #fff; }
+        footer { background: #333; color: #ccc; font-size: 0.78rem; padding: 10px 0; margin-top: 40px; }
+    </style>
+</head>
+<body>
+
+    <header class="header-reservas">
+        <div class="container d-flex align-items-center gap-3">
+            <div>
+                <h1>SISTEMA DE RESERVAS</h1>
+                <h2>Sedes Recreativas y Apartamentos</h2>
+            </div>
+        </div>
+    </header>
+
+    <nav class="navbar navbar-reservas navbar-expand-sm">
+        <div class="container">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navPrincipal" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navPrincipal">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" asp-controller="Sede" asp-action="Index">
+                            Sedes Recreativas y Apartamentos
+                        </a>
+                    </li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Reserva" asp-action="MisReservas">
+                                Mis Reservas
+                            </a>
+                        </li>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Reserva" asp-action="TodasReservas">
+                                    Todas las Reservas
+                                </a>
+                            </li>
+                        }
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="ActualizarDatos">
+                                Actualizar Datos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="nav-link btn btn-link p-0 px-2 border-0">
+                                    Cerrar Sesion
+                                </button>
+                            </form>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Login">
+                                Ingreso y Registro
+                            </a>
+                        </li>
+                    }
+                </ul>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <span class="nav-link usuario">
+                        Bienvenido, @(User.FindFirst("NombreCompleto")?.Value ?? User.Identity.Name)
+                    </span>
+                }
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3">
+        @if (TempData["Exito"] is not null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Exito"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        @if (TempData["Error"] is not null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer>
+        <div class="container text-center">
+            Sistema de Reservas - Sedes Recreativas y Apartamentos &copy; @DateTime.Now.Year
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

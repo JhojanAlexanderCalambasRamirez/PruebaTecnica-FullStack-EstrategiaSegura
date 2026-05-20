@@ -1,0 +1,68 @@
+@model SedeDto
+@{ ViewData["Title"] = Model.Nombre; }
+
+<div class="row">
+    <div class="col-12 mb-3">
+        <h2 class="text-danger">@Model.Nombre</h2>
+        <p>@Model.Descripcion</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        @if (!string.IsNullOrEmpty(Model.ImagenUrl))
+        {
+            <img src="@Model.ImagenUrl" class="img-fluid rounded mb-3" alt="@Model.Nombre" />
+        }
+    </div>
+    <div class="col-md-8">
+        <table class="table table-sm table-borderless">
+            <tr><th>Ubicacion</th><td>@Model.Ubicacion</td></tr>
+            <tr><th>Tipo</th><td>@Model.Tipo</td></tr>
+            <tr><th>Capacidad maxima</th><td>@Model.CapacidadMaxima personas</td></tr>
+        </table>
+
+        <a asp-controller="Disponibilidad" asp-action="Index" asp-route-sedeId="@Model.Id"
+           class="btn btn-reservas mt-2">Consultar Disponibilidad</a>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Sede" asp-action="Edit" asp-route-id="@Model.Id"
+               class="btn btn-outline-warning mt-2 ms-2">Editar Sede</a>
+            <a asp-controller="Alojamiento" asp-action="Create"
+               asp-route-sedeId="@Model.Id" asp-route-nombreSede="@Model.Nombre"
+               class="btn btn-outline-success mt-2 ms-2">+ Alojamiento</a>
+        }
+        <a asp-controller="Sede" asp-action="Index" class="btn btn-outline-secondary mt-2 ms-2">Volver</a>
+    </div>
+</div>
+
+@if (Model.Alojamientos.Any())
+{
+    <hr />
+    <h4>Alojamientos</h4>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+        @foreach (var aloj in Model.Alojamientos)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <strong>Alojamiento @aloj.Numero</strong>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="d-flex gap-1">
+                                <a asp-controller="Alojamiento" asp-action="Edit" asp-route-id="@aloj.Id"
+                                   class="btn btn-outline-warning btn-sm py-0">Editar</a>
+                                <a asp-controller="Alojamiento" asp-action="Details" asp-route-id="@aloj.Id"
+                                   class="btn btn-outline-secondary btn-sm py-0">Ver</a>
+                            </div>
+                        }
+                    </div>
+                    <div class="card-body small">
+                        <p>@aloj.Descripcion</p>
+                        <p><strong>Capacidad:</strong> @aloj.CapacidadMaxima personas</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

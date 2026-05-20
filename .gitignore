@@ -1,0 +1,29 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.DotSettings.user
+
+## Publicación
+**/publish/
+**/artifacts/
+
+## Secretos (nunca al repositorio)
+appsettings.Production.json
+**/secrets.json
+**/*.pfx
+
+## macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+## IDEs
+.idea/
+.vscode/settings.json
+*.swp
+
+## Migraciones generadas (opcional, depende del equipo)
+# **/Migrations/

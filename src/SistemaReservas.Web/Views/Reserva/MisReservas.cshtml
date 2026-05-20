@@ -1,0 +1,64 @@
+@model IEnumerable<SistemaReservas.Services.DTOs.ReservaDto>
+@{ ViewData["Title"] = "Mis Reservas"; }
+
+<h2 class="text-primary">Mis Reservas</h2>
+
+@if (TempData["Exito"] is not null)
+{
+    <div class="alert alert-success">@TempData["Exito"]</div>
+}
+
+<div class="card">
+    <div class="card-header bg-dark text-white"><strong>Mis Reservas</strong></div>
+    <div class="card-body p-0">
+        <table class="table table-bordered mb-0">
+            <thead>
+                <tr>
+                    <th>Lugar</th>
+                    <th>Fecha Reserva</th>
+                    <th>Fecha Llegada</th>
+                    <th>Fecha Salida</th>
+                    <th>Personas</th>
+                    <th>Habitaciones</th>
+                    <th>Valor Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.NombreSede</td>
+                    <td>@r.FechaReserva.ToString("dd-MM-yyyy")</td>
+                    <td>@r.FechaLlegada.ToString("dd-MM-yyyy")</td>
+                    <td>@r.FechaSalida.ToString("dd-MM-yyyy")</td>
+                    <td>@r.NumeroPersonas</td>
+                    <td>@r.NumeroHabitaciones</td>
+                    <td>@r.ValorTotal.ToString("C0")</td>
+                    <td>
+                        <span class="badge @(r.Estado == SistemaReservas.Domain.Enums.EstadoReserva.Confirmada ? "bg-success" : r.Estado == SistemaReservas.Domain.Enums.EstadoReserva.Cancelada ? "bg-danger" : "bg-secondary")">
+                            @r.Estado
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-outline-dark btn-sm">Ver</a>
+                            @if (r.Estado == SistemaReservas.Domain.Enums.EstadoReserva.Confirmada ||
+                                 r.Estado == SistemaReservas.Domain.Enums.EstadoReserva.Pendiente)
+                            {
+                                <form asp-action="Cancelar" method="post"
+                                      onsubmit="return confirm('Cancelar reserva #@r.Id?')">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@r.Id" />
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancelar</button>
+                                </form>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
